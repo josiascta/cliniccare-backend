@@ -1,6 +1,8 @@
 package br.com.josias.cliniccare.paciente;
 
 import br.com.josias.cliniccare.core.dto.PageDTO;
+import br.com.josias.cliniccare.documento.Documento;
+import br.com.josias.cliniccare.documento.DocumentoService;
 import br.com.josias.cliniccare.paciente.dto.PacienteCreateDTO;
 import br.com.josias.cliniccare.paciente.dto.PacienteDTO;
 import br.com.josias.cliniccare.paciente.dto.PacienteUpdateDTO;
@@ -13,9 +15,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/pacientes")
@@ -23,6 +27,7 @@ import java.util.Map;
 public class PacienteController {
 
     private final PacienteService pacienteService;
+    private final DocumentoService documentoService;
 
     @GetMapping
     public ResponseEntity<PageDTO<PacienteDTO>> findAllDTO(Pageable pageable){
@@ -57,6 +62,8 @@ public class PacienteController {
         return ResponseEntity.ok(pacienteService.agruparPorIdade());
     }
 
-
-
+    @PostMapping(value = "/{id}/documentos", consumes = "multipart/form-data")
+    public ResponseEntity<Documento> uploadDocument(@PathVariable UUID id, @RequestParam("file") MultipartFile file){
+        return ResponseEntity.ok(documentoService.salvarDocumento(id, file));
+    }
 }

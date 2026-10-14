@@ -16,7 +16,7 @@ services:
     ports:
       - "4566:4566"
     environment:
-      - SERVICES=s3
+      - SERVICES=s3,lambda,logs
       - AWS_DEFAULT_REGION=us-east-1
     volumes:
       - ./localstack-script:/etc/localstack/init/ready.d

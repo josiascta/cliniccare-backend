@@ -30,9 +30,10 @@ public class SecurityConfigurations {
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(req -> {
                     req.requestMatchers(HttpMethod.POST, "/auth/login").permitAll();
+                    req.requestMatchers(HttpMethod.POST, "/medicos").permitAll();
                     req.requestMatchers(HttpMethod.GET, "/medicos", "/pacientes", "/medicos/mais-requisitados", "/pacientes/faixaEtaria").hasRole("ADMIN");
-                    req.requestMatchers("/pacientes/me").hasRole("PACIENTE");
-                    req.requestMatchers("/medicos/me").hasRole("MEDICO");
+                    req.requestMatchers("/pacientes/me/**").hasRole("PACIENTE");
+                    req.requestMatchers("/medicos/me/**").hasRole("MEDICO");
                     req.requestMatchers("/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll();
                     req.anyRequest().authenticated();
                 })

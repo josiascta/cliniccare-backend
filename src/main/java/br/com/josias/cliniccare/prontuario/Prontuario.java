@@ -1,5 +1,6 @@
-package br.com.josias.cliniccare.consulta;
+package br.com.josias.cliniccare.prontuario;
 
+import br.com.josias.cliniccare.consulta.Consulta;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

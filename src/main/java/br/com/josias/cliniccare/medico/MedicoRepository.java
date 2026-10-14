@@ -1,6 +1,6 @@
 package br.com.josias.cliniccare.medico;
 
-import br.com.josias.cliniccare.consulta.StatusConsulta;
+import br.com.josias.cliniccare.consulta.enums.StatusConsulta;
 import br.com.josias.cliniccare.medico.dto.MedicoDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

@@ -1,5 +1,7 @@
 package br.com.josias.cliniccare.consulta;
 
+import br.com.josias.cliniccare.consulta.enums.StatusConsulta;
+import br.com.josias.cliniccare.consulta.enums.StatusPagamento;
 import br.com.josias.cliniccare.medico.Medico;
 import br.com.josias.cliniccare.paciente.Paciente;
 import jakarta.persistence.*;
@@ -27,6 +29,9 @@ public class Consulta {
 
     @Enumerated(EnumType.STRING)
     private StatusConsulta status;
+
+    @Enumerated(EnumType.STRING)
+    private StatusPagamento statusPagamento;
 
     private BigDecimal valorCobrado;
 

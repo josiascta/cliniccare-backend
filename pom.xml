@@ -85,6 +85,12 @@
 			<version>2.25.16</version>
 		</dependency>
 
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>lambda</artifactId>
+			<version>2.25.16</version>
+		</dependency>
+
 		<!-- Testes (O starter principal já é suficiente por agora) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

@@ -1,6 +1,7 @@
 package br.com.josias.cliniccare.consulta;
 
 import br.com.josias.cliniccare.consulta.dto.ConsultaDTO;
+import br.com.josias.cliniccare.consulta.enums.StatusConsulta;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

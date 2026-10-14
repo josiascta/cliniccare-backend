@@ -36,3 +36,5 @@ build/
 /localstack_data/
 /.localstack/
 /localstack-data/
+
+.env

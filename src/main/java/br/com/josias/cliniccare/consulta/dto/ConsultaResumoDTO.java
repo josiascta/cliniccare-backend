@@ -1,6 +1,6 @@
 package br.com.josias.cliniccare.consulta.dto;
 
-import br.com.josias.cliniccare.consulta.StatusConsulta;
+import br.com.josias.cliniccare.consulta.enums.StatusConsulta;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

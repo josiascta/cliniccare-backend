@@ -3,6 +3,8 @@ package br.com.josias.cliniccare.consulta;
 import br.com.josias.cliniccare.consulta.dto.ConsultaCreateDTO;
 import br.com.josias.cliniccare.consulta.dto.ConsultaDTO;
 import br.com.josias.cliniccare.consulta.dto.ConsultaResumoDTO;
+import br.com.josias.cliniccare.prontuario.dto.ProntuarioCreateDTO;
+import br.com.josias.cliniccare.prontuario.dto.ProntuarioDTO;
 import br.com.josias.cliniccare.usuario.Usuario;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -46,6 +48,19 @@ public class ConsultaController {
     @GetMapping("/paciente/me/maisCara")
     public ResponseEntity<ConsultaDTO> getConsultaMaisCara(@AuthenticationPrincipal Usuario usuario){
         return ResponseEntity.ok(consultaService.getConsultaMaisCara(usuario.getId()));
+    }
+
+    @PostMapping("/{id}/finalizar")
+    public ResponseEntity<ProntuarioDTO> finalizarConsulta(@PathVariable UUID id,
+                                                           @RequestBody ProntuarioCreateDTO dto){
+        return ResponseEntity.status(HttpStatus.CREATED).body(consultaService.finalizarConsulta(id, dto));
+    }
+
+    @PostMapping("/{idConsulta}/realizarPagamento")
+    public ResponseEntity<Void> realizarPagamento(@PathVariable UUID idConsulta, String tipoDePagamento){
+        consultaService.realizarPagamento(idConsulta, tipoDePagamento);
+
+        return ResponseEntity.noContent().build();
     }
 }
 

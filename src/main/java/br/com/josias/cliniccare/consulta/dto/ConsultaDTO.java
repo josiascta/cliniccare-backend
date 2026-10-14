@@ -1,7 +1,7 @@
 package br.com.josias.cliniccare.consulta.dto;
 
 import br.com.josias.cliniccare.consulta.Consulta;
-import br.com.josias.cliniccare.consulta.StatusConsulta;
+import br.com.josias.cliniccare.consulta.enums.StatusConsulta;
 import br.com.josias.cliniccare.medico.dto.MedicoDTO;
 import br.com.josias.cliniccare.paciente.dto.PacienteDTO;
 
@@ -14,7 +14,7 @@ public record ConsultaDTO (UUID id,
                            StatusConsulta status,
                            BigDecimal valorCobrado,
                            PacienteDTO paciente,
-                           MedicoDTO medicoDTO){
+                           MedicoDTO medico){
 
     public ConsultaDTO(Consulta consulta){
         this(consulta.getId(),

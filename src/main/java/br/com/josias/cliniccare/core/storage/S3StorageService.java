@@ -10,6 +10,7 @@ import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import java.io.IOException;
 import java.util.UUID;
 
+// TODO Estudar essa classe
 @Service
 public class S3StorageService {
 
@@ -27,25 +28,25 @@ public class S3StorageService {
 
     public String uploadFile(MultipartFile file) {
         try {
-            // 1. Gera um nome único
+            // gera o nome
             String extension = extractExtension(file.getOriginalFilename());
-            // A IDE é esperta: concatenar UUID com String já invoca o toString implicitamente.
+
             String uniqueFileName = UUID.randomUUID() + extension;
 
-            // 2. Monta a requisição do S3
+            // monta a requisicao do s3
             PutObjectRequest putObjectRequest = PutObjectRequest.builder()
                     .bucket(bucketName)
                     .key(uniqueFileName)
                     .contentType(file.getContentType())
                     .build();
 
-            // 3. Obtém o Stream de bytes e envia (injetando)
+            // obtem stream de bytes e envia
             s3Client.putObject(
                     putObjectRequest, 
                     RequestBody.fromInputStream(file.getInputStream(), file.getSize())
             );
 
-            // 4. Formata a URL pública de devolução
+            // 4. formata a url publica de devolucao
             return String.format("%s/%s/%s", s3Endpoint, bucketName, uniqueFileName);
 
         } catch (IOException e) {
@@ -57,7 +58,6 @@ public class S3StorageService {
 
     private String extractExtension(String originalFilename) {
         if (originalFilename != null && originalFilename.contains(".")) {
-            // Volta com a extensão (ex: .pdf, .png)
             return originalFilename.substring(originalFilename.lastIndexOf("."));
         }
         return "";

@@ -34,138 +34,140 @@ import java.util.*;
 @RequiredArgsConstructor
 public class ConsultaService {
 
-    private final ProntuarioRepository prontuarioRepository;
-    private final ConsultaRepository consultaRepository;
-    private final PacienteRepository pacienteRepository;
-    private final MedicoRepository medicoRepository;
-    private final LambdaClient lambdaClient;
-    private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
-    private final Map<String, PagamentoStrategy> pagamentos;
-    private final Map<String, NotificacaoStrategy> notificacoes;
+	private final ProntuarioRepository prontuarioRepository;
+	private final ConsultaRepository consultaRepository;
+	private final PacienteRepository pacienteRepository;
+	private final MedicoRepository medicoRepository;
+	private final LambdaClient lambdaClient;
+	private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
+	private final Map<String, PagamentoStrategy> pagamentos;
+	private final Map<String, NotificacaoStrategy> notificacoes;
 
-    public ConsultaDTO findByIdMedicoPaciente(UUID id){
-        return consultaRepository.findByIdMedicoPaciente(id)
-                .map(ConsultaDTO::new)
-                .orElseThrow(() -> new RegraDeNegocioException("Não existe consulta com o id: " + id));
-    }
+	public ConsultaDTO findByIdMedicoPaciente(UUID id) {
+		return consultaRepository.findByIdMedicoPaciente(id)
+				.map(ConsultaDTO::new)
+				.orElseThrow(() -> new RegraDeNegocioException("Não existe consulta com o id: " + id));
+	}
 
-    public ConsultaDTO save(ConsultaCreateDTO dto){
-        Medico medico = medicoRepository.findById(dto.medicoId())
-                .orElseThrow(() -> new RegraDeNegocioException("Não existe medico com o id: " + dto.medicoId()));
+	public ConsultaDTO save(ConsultaCreateDTO dto) {
+		Medico medico = medicoRepository.findById(dto.medicoId())
+				.orElseThrow(() -> new RegraDeNegocioException("Não existe medico com o id: " + dto.medicoId()));
 
-        if(consultaRepository.existsByMedicoIdAndDataHora(dto.medicoId(), dto.horario())){
-            throw new RegraDeNegocioException("Horário não disponível para o médico: " + medico.getNome());
-        }
+		if (consultaRepository.existsByMedicoIdAndDataHora(dto.medicoId(), dto.horario())) {
+			throw new RegraDeNegocioException("Horário não disponível para o médico: " + medico.getNome());
+		}
 
-        Paciente paciente = pacienteRepository.findById(dto.pacienteId())
-                .orElseThrow(() -> new RegraDeNegocioException("Não existe paciente com o id: " + dto.pacienteId()));
+		Paciente paciente = pacienteRepository.findById(dto.pacienteId())
+				.orElseThrow(() -> new RegraDeNegocioException("Não existe paciente com o id: " + dto.pacienteId()));
 
-        Consulta consulta = new Consulta(null, dto.horario(), StatusConsulta.AGENDADA, StatusPagamento.PENDENTE, medico.getValorConsulta(), medico, paciente);
-        consultaRepository.save(consulta);
+		Consulta consulta = new Consulta(null, dto.horario(), StatusConsulta.AGENDADA, StatusPagamento.PENDENTE,
+				medico.getValorConsulta(), medico, paciente);
+		consultaRepository.save(consulta);
 
-        return new ConsultaDTO(consulta);
-    }
+		return new ConsultaDTO(consulta);
+	}
 
-    public List<ConsultaResumoDTO> findAllAgendadasByMedicoId(UUID medicoId){
-        return consultaRepository.findAllByMedicoId(medicoId)
-                .stream().filter((c) -> c.getStatus() == StatusConsulta.AGENDADA &&
-                        c.getDataHora().isAfter(LocalDateTime.now()))
-                        .map((c) -> new ConsultaResumoDTO(c.getId(), c.getDataHora(), c.getStatus(), c.getValorCobrado(), c.getPaciente().getId(), medicoId))
-                .toList();
-    }
+	public List<ConsultaResumoDTO> findAllAgendadasByMedicoId(UUID medicoId) {
+		return consultaRepository.findAllByMedicoId(medicoId)
+				.stream().filter((c) -> c.getStatus() == StatusConsulta.AGENDADA &&
+						c.getDataHora().isAfter(LocalDateTime.now()))
+				.map((c) -> new ConsultaResumoDTO(c.getId(), c.getDataHora(), c.getStatus(), c.getValorCobrado(),
+						c.getPaciente().getId(), medicoId))
+				.toList();
+	}
 
-    public BigDecimal faturamentoMesAtual(UUID id){
-        LocalDateTime agora = LocalDateTime.now();
-        LocalDateTime inicioMes = agora.withDayOfMonth(1).with(LocalTime.MIN);
-        LocalDateTime inicioProximoMes = inicioMes.plusMonths(1);
+	public BigDecimal faturamentoMesAtual(UUID id) {
+		LocalDateTime agora = LocalDateTime.now();
+		LocalDateTime inicioMes = agora.withDayOfMonth(1).with(LocalTime.MIN);
+		LocalDateTime inicioProximoMes = inicioMes.plusMonths(1);
 
-        return consultaRepository
-                .findAllRealizadasByMedicoId(id, inicioMes, inicioProximoMes,  StatusConsulta.REALIZADA)
-                .stream()
-                .filter((c) -> c.getValorCobrado() != null)
-                .map(Consulta::getValorCobrado)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
+		return consultaRepository
+				.findAllRealizadasByMedicoId(id, inicioMes, inicioProximoMes, StatusConsulta.REALIZADA)
+				.stream()
+				.filter((c) -> c.getValorCobrado() != null)
+				.map(Consulta::getValorCobrado)
+				.reduce(BigDecimal.ZERO, BigDecimal::add);
+	}
 
-    public ConsultaDTO getConsultaMaisCara(UUID id){
-        return consultaRepository
-                .findByPacienteId(id)
-                .stream()
-                .max(Comparator.comparing(ConsultaDTO::valorCobrado))
-                .orElseThrow(() -> new RegraDeNegocioException("Nenhuma consulta para esse paciente"));
-    }
+	public ConsultaDTO getConsultaMaisCara(UUID id) {
+		return consultaRepository
+				.findByPacienteId(id)
+				.stream()
+				.max(Comparator.comparing(ConsultaDTO::valorCobrado))
+				.orElseThrow(() -> new RegraDeNegocioException("Nenhuma consulta para esse paciente"));
+	}
 
-    // LAMBDA
+	// LAMBDA
 
-    private void notificarFaturamentoConsulta(ProntuarioDTO prontuarioDTO) {
-        try {
-            String jsonPayload = objectMapper.writeValueAsString(prontuarioDTO);
+	private void notificarFaturamentoConsulta(ProntuarioDTO prontuarioDTO) {
+		try {
+			String jsonPayload = objectMapper.writeValueAsString(prontuarioDTO);
 
-            InvokeRequest request = InvokeRequest.builder()
-                    .functionName("ProcessarFaturamento")
-                    .payload(SdkBytes.fromUtf8String(jsonPayload))
-                    .invocationType(InvocationType.EVENT)
-                    .build();
+			InvokeRequest request = InvokeRequest.builder()
+					.functionName("ProcessarFaturamento")
+					.payload(SdkBytes.fromUtf8String(jsonPayload))
+					.invocationType(InvocationType.EVENT)
+					.build();
 
-           lambdaClient.invoke(request);
-        } catch (Exception e) {
-            throw new RuntimeException("Erro ao acionar a Lambda de faturamento", e);
-        }
-    }
+			lambdaClient.invoke(request);
+		} catch (Exception e) {
+			throw new RuntimeException("Erro ao acionar a Lambda de faturamento", e);
+		}
+	}
 
-    @Transactional
-    public ProntuarioDTO finalizarConsulta(UUID idConsulta, ProntuarioCreateDTO dto){
+	@Transactional
+	public ProntuarioDTO finalizarConsulta(UUID idConsulta, ProntuarioCreateDTO dto) {
 
-        Consulta consulta = consultaRepository.findByIdMedicoPaciente(idConsulta)
-                .orElseThrow(() -> new RegraDeNegocioException("consulta não existente"));
+		Consulta consulta = consultaRepository.findByIdMedicoPaciente(idConsulta)
+				.orElseThrow(() -> new RegraDeNegocioException("consulta não existente"));
 
-        if(consulta.getStatus() == StatusConsulta.CANCELADA){
-            throw new RegraDeNegocioException("consulta cancelada");
-        } else if (consulta.getStatus() == StatusConsulta.REALIZADA) {
-            throw new RegraDeNegocioException("consulta já realizada");
-        }
+		if (consulta.getStatus() == StatusConsulta.CANCELADA) {
+			throw new RegraDeNegocioException("consulta cancelada");
+		} else if (consulta.getStatus() == StatusConsulta.REALIZADA) {
+			throw new RegraDeNegocioException("consulta já realizada");
+		}
 
-        consulta.setStatus(StatusConsulta.REALIZADA);
+		consulta.setStatus(StatusConsulta.REALIZADA);
 
-        Prontuario prontuario = new Prontuario();
+		Prontuario prontuario = new Prontuario();
 
-        prontuario.setDiagnostico(dto.diagnostico());
-        prontuario.setPrescricao(dto.prescricao());
-        prontuario.setConsulta(consulta);
+		prontuario.setDiagnostico(dto.diagnostico());
+		prontuario.setPrescricao(dto.prescricao());
+		prontuario.setConsulta(consulta);
 
-        prontuarioRepository.save(prontuario);
-        consultaRepository.save(consulta);
+		prontuarioRepository.save(prontuario);
+		consultaRepository.save(consulta);
 
-        ProntuarioDTO prontuarioDTO = new ProntuarioDTO(prontuario);
+		ProntuarioDTO prontuarioDTO = new ProntuarioDTO(prontuario);
 
-        notificarFaturamentoConsulta(prontuarioDTO);
+		notificarFaturamentoConsulta(prontuarioDTO);
 
-        return prontuarioDTO;
-    }
+		return prontuarioDTO;
+	}
 
-    public void realizarPagamento(UUID idConsulta, String tipoDePagamento){
-        Consulta consulta = consultaRepository.findById(idConsulta)
-                .orElseThrow(() -> new RegraDeNegocioException("consulta não existente"));
+	public void realizarPagamento(UUID idConsulta, String tipoDePagamento) {
+		Consulta consulta = consultaRepository.findById(idConsulta)
+				.orElseThrow(() -> new RegraDeNegocioException("consulta não existente"));
 
-        PagamentoStrategy pagamento = pagamentos.get(tipoDePagamento);
+		PagamentoStrategy pagamento = pagamentos.get(tipoDePagamento);
 
-        if(pagamento == null){
-            throw new RegraDeNegocioException("Tipo de pagamento não existente");
-        }
+		if (pagamento == null) {
+			throw new RegraDeNegocioException("Tipo de pagamento não existente");
+		}
 
-        pagamento.realizarPagamento();
+		pagamento.realizarPagamento();
 
-        consulta.setStatusPagamento(StatusPagamento.REALIZADO);
-        consultaRepository.save(consulta);
-    }
+		consulta.setStatusPagamento(StatusPagamento.REALIZADO);
+		consultaRepository.save(consulta);
+	}
 
-    public void enviarNotificacao(String metodo, String destinatario, String mensagem){
-        NotificacaoStrategy notificacao = notificacoes.get(metodo);
+	public void enviarNotificacao(String metodo, String destinatario, String mensagem) {
+		NotificacaoStrategy notificacao = notificacoes.get(metodo);
 
-        if(notificacao == null){
-            throw new RegraDeNegocioException("metodo de notificação não existente");
-        }
+		if (notificacao == null) {
+			throw new RegraDeNegocioException("metodo de notificação não existente");
+		}
 
-        notificacao.enviarNotificacao(destinatario, mensagem);
-    }
+		notificacao.enviarNotificacao(destinatario, mensagem);
+	}
 }

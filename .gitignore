@@ -38,3 +38,4 @@ build/
 /localstack-data/
 
 .env
+skills/system/run-workflow/
